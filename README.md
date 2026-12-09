@@ -1,6 +1,6 @@
 # AUTOSAR Agent: plain English to verified ARXML
 
-[![tests](https://github.com/ekarthikp/Autosafactory_genai/actions/workflows/tests.yml/badge.svg)](https://github.com/ekarthikp/Autosafactory_genai/actions/workflows/tests.yml)
+[![tests](https://github.com/ekarthikp/autosar-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/ekarthikp/autosar-agent/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -66,8 +66,8 @@ The generator picks one of four file workflows from the plan:
 ## Quick start
 
 ```bash
-git clone https://github.com/ekarthikp/Autosafactory_genai.git
-cd Autosafactory_genai
+git clone https://github.com/ekarthikp/autosar-agent.git
+cd autosar-agent
 pip install -r requirements.txt
 claude
 ```
@@ -150,7 +150,7 @@ TPS specification and the library source, supported several LLM providers, and r
 failed scripts up to 10 times. Version 2 replaces retrieval with exact lookups and
 validation, and moves the workflow into an MCP server and agent skills. The workflow now
 runs inside the tools engineers already use. The version 1 code is kept on the
-[`v1-streamlit-rag`](https://github.com/ekarthikp/Autosafactory_genai/tree/v1-streamlit-rag) branch.
+[`v1-streamlit-rag`](https://github.com/ekarthikp/autosar-agent/tree/v1-streamlit-rag) branch.
 
 ## Credits
 

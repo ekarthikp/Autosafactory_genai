@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "autosarfactory": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "autosarfactory_mcp.server"],
+      "env": {
+        "PYTHONPATH": "./mcp_server"
+      }
+    }
+  }
+}

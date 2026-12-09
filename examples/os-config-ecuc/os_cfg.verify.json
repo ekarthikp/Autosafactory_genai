@@ -1,0 +1,12 @@
+{
+ "ok": true,
+ "file": "examples/os-config-ecuc/os_cfg.arxml",
+ "size_bytes": 5811,
+ "element_counts": {
+  "ECUC-CONTAINER-VALUE": 4,
+  "AR-PACKAGE": 1,
+  "ECUC-MODULE-CONFIGURATION-VALUES": 1
+ },
+ "definition_refs": 20,
+ "missing_from_plan": []
+}

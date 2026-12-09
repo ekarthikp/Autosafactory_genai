@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "request_type": "ecuc",
+  "title": "Os: one 10 ms task, OS settings and hooks (DEFINITION-REF post-processing)",
+  "request": "Configure the Os module without an Os definition arxml: a task Task_10ms with priority 5, full-preemptive scheduling and one activation; OS status EXTENDED with stack monitoring on and every other OsOS option off; all OS hooks off; and a default application mode OSDEFAULTAPPMODE.",
+  "output": {
+    "arxml": "examples/os-config-ecuc/os_cfg.arxml",
+    "script": "examples/os-config-ecuc/gen_os_cfg.py",
+    "root_package": "EcucConfig"
+  },
+  "inputs": {
+    "read_arxmls": [],
+    "ecuc_definition_arxmls": []
+  },
+  "assumptions": [
+    "No Os module-definition arxml is available, so DEFINITION-REF elements are written after save (post-processing).",
+    "OsOS boolean options other than stack monitoring are left off (false)."
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "action": "root",
+      "var": "pkg",
+      "class": "ARPackage",
+      "args": {
+        "name": "EcucConfig"
+      },
+      "depends_on": [],
+      "description": "Root package"
+    },
+    {
+      "id": "S2",
+      "action": "new",
+      "var": "osVal",
+      "class": "EcucModuleConfigurationValues",
+      "parent": "pkg",
+      "method": "new_EcucModuleConfigurationValues",
+      "args": {
+        "name": "Os"
+      },
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os",
+        "type": "EcucModuleDef"
+      },
+      "depends_on": [
+        "S1"
+      ],
+      "description": "Os module values"
+    },
+    {
+      "id": "S3",
+      "action": "set_attr",
+      "target": "osVal",
+      "method": "set_implementationConfigVariant",
+      "value": {
+        "enum": "EcucConfigurationVariantEnum.VALUE_VARIANT_PRE_COMPILE"
+      },
+      "depends_on": [
+        "S2"
+      ],
+      "description": "Config variant PRE-COMPILE"
+    },
+    {
+      "id": "S4",
+      "action": "new",
+      "var": "task1",
+      "class": "EcucContainerValue",
+      "parent": "osVal",
+      "method": "new_Container",
+      "args": {
+        "name": "Task_10ms"
+      },
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsTask",
+        "type": "EcucParamConfContainerDef"
+      },
+      "depends_on": [
+        "S2"
+      ],
+      "description": "OsTask container"
+    },
+    {
+      "id": "S5",
+      "action": "new",
+      "var": "t1prio",
+      "class": "EcucNumericalParamValue",
+      "parent": "task1",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsTask/OsTaskPriority",
+        "type": "EcucIntegerParamDef"
+      },
+      "value": {
+        "literal": 5
+      },
+      "depends_on": [
+        "S4"
+      ],
+      "description": "OsTaskPriority = 5",
+      "args": {}
+    },
+    {
+      "id": "S6",
+      "action": "new",
+      "var": "t1sched",
+      "class": "EcucTextualParamValue",
+      "parent": "task1",
+      "method": "new_EcucTextualParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsTask/OsTaskSchedule",
+        "type": "EcucEnumerationParamDef"
+      },
+      "value": {
+        "literal": "FULL"
+      },
+      "depends_on": [
+        "S4"
+      ],
+      "description": "OsTaskSchedule = FULL",
+      "args": {}
+    },
+    {
+      "id": "S7",
+      "action": "new",
+      "var": "t1act",
+      "class": "EcucNumericalParamValue",
+      "parent": "task1",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsTask/OsTaskActivation",
+        "type": "EcucIntegerParamDef"
+      },
+      "value": {
+        "literal": 1
+      },
+      "depends_on": [
+        "S4"
+      ],
+      "description": "OsTaskActivation = 1",
+      "args": {}
+    },
+    {
+      "id": "S8",
+      "action": "new",
+      "var": "osOs",
+      "class": "EcucContainerValue",
+      "parent": "osVal",
+      "method": "new_Container",
+      "args": {
+        "name": "OsOS"
+      },
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS",
+        "type": "EcucParamConfContainerDef"
+      },
+      "depends_on": [
+        "S2"
+      ],
+      "description": "OsOS container"
+    },
+    {
+      "id": "S9",
+      "action": "new",
+      "var": "osStatus",
+      "class": "EcucTextualParamValue",
+      "parent": "osOs",
+      "method": "new_EcucTextualParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsStatus",
+        "type": "EcucEnumerationParamDef"
+      },
+      "value": {
+        "literal": "EXTENDED"
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsStatus = EXTENDED",
+      "args": {}
+    },
+    {
+      "id": "S10",
+      "action": "new",
+      "var": "osStackMonitoring",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsStackMonitoring",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": true
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsStackMonitoring = true",
+      "args": {}
+    },
+    {
+      "id": "S11",
+      "action": "new",
+      "var": "osLockTrustedFunctionCall",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsLockTrustedFunctionCall",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsLockTrustedFunctionCall = false",
+      "args": {}
+    },
+    {
+      "id": "S12",
+      "action": "new",
+      "var": "osUseArti",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsUseArti",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsUseArti = false",
+      "args": {}
+    },
+    {
+      "id": "S13",
+      "action": "new",
+      "var": "osUseGetServiceId",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsUseGetServiceId",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsUseGetServiceId = false",
+      "args": {}
+    },
+    {
+      "id": "S14",
+      "action": "new",
+      "var": "osUseParameterAccess",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsUseParameterAccess",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsUseParameterAccess = false",
+      "args": {}
+    },
+    {
+      "id": "S15",
+      "action": "new",
+      "var": "osUseResScheduler",
+      "class": "EcucNumericalParamValue",
+      "parent": "osOs",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsUseResScheduler",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsUseResScheduler = false",
+      "args": {}
+    },
+    {
+      "id": "S16",
+      "action": "new",
+      "var": "osHooks",
+      "class": "EcucContainerValue",
+      "parent": "osOs",
+      "method": "new_SubContainer",
+      "args": {
+        "name": "OsHooks"
+      },
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks",
+        "type": "EcucParamConfContainerDef"
+      },
+      "depends_on": [
+        "S8"
+      ],
+      "description": "OsHooks container"
+    },
+    {
+      "id": "S17",
+      "action": "new",
+      "var": "hErrorHook",
+      "class": "EcucNumericalParamValue",
+      "parent": "osHooks",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks/OsErrorHook",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S16"
+      ],
+      "description": "OsErrorHook = false",
+      "args": {}
+    },
+    {
+      "id": "S18",
+      "action": "new",
+      "var": "hPreTaskHook",
+      "class": "EcucNumericalParamValue",
+      "parent": "osHooks",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks/OsPreTaskHook",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S16"
+      ],
+      "description": "OsPreTaskHook = false",
+      "args": {}
+    },
+    {
+      "id": "S19",
+      "action": "new",
+      "var": "hPostTaskHook",
+      "class": "EcucNumericalParamValue",
+      "parent": "osHooks",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks/OsPostTaskHook",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S16"
+      ],
+      "description": "OsPostTaskHook = false",
+      "args": {}
+    },
+    {
+      "id": "S20",
+      "action": "new",
+      "var": "hStartupHook",
+      "class": "EcucNumericalParamValue",
+      "parent": "osHooks",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks/OsStartupHook",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S16"
+      ],
+      "description": "OsStartupHook = false",
+      "args": {}
+    },
+    {
+      "id": "S21",
+      "action": "new",
+      "var": "hShutdownHook",
+      "class": "EcucNumericalParamValue",
+      "parent": "osHooks",
+      "method": "new_EcucNumericalParamValue",
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsOS/OsHooks/OsShutdownHook",
+        "type": "EcucBooleanParamDef"
+      },
+      "value": {
+        "literal": false
+      },
+      "depends_on": [
+        "S16"
+      ],
+      "description": "OsShutdownHook = false",
+      "args": {}
+    },
+    {
+      "id": "S22",
+      "action": "new",
+      "var": "appMode",
+      "class": "EcucContainerValue",
+      "parent": "osVal",
+      "method": "new_Container",
+      "args": {
+        "name": "OSDEFAULTAPPMODE"
+      },
+      "definition": {
+        "path": "/AUTOSAR/EcucDefs/Os/OsAppMode",
+        "type": "EcucParamConfContainerDef"
+      },
+      "depends_on": [
+        "S2"
+      ],
+      "description": "OsAppMode container (default application mode)"
+    }
+  ]
+}

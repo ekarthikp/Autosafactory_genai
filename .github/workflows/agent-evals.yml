@@ -1,0 +1,110 @@
+# End-to-end evals for the autosar-plan / autosar-generate workflow: a real coding agent
+# (Claude Code by default, GitHub Copilot CLI optionally) works through every eval task
+# with the autosarfactory MCP server attached, and the results are graded programmatically.
+#
+# Manual only (Actions tab > agent evals > Run workflow), because every run spends model
+# credits. Setup (Settings > Secrets and variables > Actions):
+#   secret ANTHROPIC_API_KEY     for agent=claude
+#   secret COPILOT_GITHUB_TOKEN  for agent=copilot: a fine-grained PAT with the
+#                                "Copilot Requests" permission
+
+name: agent evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: Agent under test
+        type: choice
+        options: [claude, copilot]
+        default: claude
+      suite:
+        description: Which evals to run
+        type: choice
+        options: [all, autosar-plan, autosar-generate]
+        default: all
+      include_baseline:
+        description: Also run the no-workflow baseline (doubles the cost)
+        type: boolean
+        default: false
+      model:
+        description: Model id (empty = the agent CLI's default)
+        type: string
+        default: ""
+      min_pass_rate:
+        description: Minimum pass rate (0-1) for the job to succeed
+        type: string
+        default: "0.9"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-evals:
+    name: agent evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AGENT: ${{ inputs.agent }}
+      SUITE: ${{ inputs.suite }}
+      MODEL: ${{ inputs.model }}
+      MIN_PASS_RATE: ${{ inputs.min_pass_rate }}
+      CONFIGS: ${{ inputs.include_baseline && 'with_skill,without_skill' || 'with_skill' }}
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Require the agent's credentials
+      env:
+        COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      run: |
+        if [ "$AGENT" = "claude" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+          echo "::error::Add an ANTHROPIC_API_KEY secret to run the evals with Claude Code."; exit 1
+        fi
+        if [ "$AGENT" = "copilot" ] && [ -z "$COPILOT_GITHUB_TOKEN" ]; then
+          echo "::error::Add a COPILOT_GITHUB_TOKEN secret (fine-grained PAT with 'Copilot Requests')."; exit 1
+        fi
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    # Cheap gate before spending credits: tools and graders must be healthy.
+    - name: Deterministic tests
+      run: pytest mcp_server/tests -q
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install the agent CLI
+      # Pinned for reproducible evals; bump deliberately.
+      run: |
+        if [ "$AGENT" = "copilot" ]; then
+          npm install -g @github/copilot@1.0.101
+        else
+          npm install -g @anthropic-ai/claude-code@2.1.306
+        fi
+
+    - name: Run and grade the agent evals
+      env:
+        COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      run: |
+        python mcp_server/evals/run_agent_evals.py "$RUNNER_TEMP/eval-workspace" \
+          --agent "$AGENT" --suite "$SUITE" --configs "$CONFIGS" --model "$MODEL" \
+          --min-pass-rate "$MIN_PASS_RATE" --parallel 3
+
+    - name: Upload the eval workspace (plans, scripts, arxml, transcripts, grades)
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: agent-evals-${{ github.run_id }}
+        path: ${{ runner.temp }}/eval-workspace
+        retention-days: 14

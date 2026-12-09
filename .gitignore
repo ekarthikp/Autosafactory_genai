@@ -1,35 +1,21 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-.env
+*.py[cod]
+.pytest_cache/
 .venv/
+venv/
+*.egg-info/
 
-# Generated outputs
-*.arxml
-generated_script.py
+# Secrets
+.env
 
-# Log files
-*.log
-error_log.txt
-execution_error.log
+# Optional AUTOSAR spec knowledge bases (build them locally, see mcp_server/README.md)
+mcp_server/autosarfactory_mcp/kb/
 
-# Debug/test files
-test*
-debug_*.py
-discover_*.py
-dump_*.py
-verify_*.py
-simple_*.py
-class_dump.txt
-*_output.txt
-*_result.txt
+# Eval workspaces
+eval-workspace/
 
-# Knowledge bases (generated)
-tps_knowledge_db/
-codebase_knowledge_db/
-knowledge_base.pkl
-
-# IDE
+# Editors and OS
 .vscode/
 .idea/
+.DS_Store

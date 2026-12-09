@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "file": "examples/vehicle-speed-sr/vehicle_speed.arxml",
+ "size_bytes": 1805,
+ "element_counts": {
+  "AR-PACKAGE": 4,
+  "IMPLEMENTATION-DATA-TYPE": 1,
+  "SENDER-RECEIVER-INTERFACE": 1,
+  "VARIABLE-DATA-PROTOTYPE": 1,
+  "APPLICATION-SW-COMPONENT-TYPE": 1,
+  "P-PORT-PROTOTYPE": 1
+ },
+ "definition_refs": 0,
+ "missing_from_plan": []
+}

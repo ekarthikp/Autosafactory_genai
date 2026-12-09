@@ -37,17 +37,16 @@ This project takes the guessing out:
 ## How it works
 
 ```mermaid
-flowchart LR
-    R([Request in plain English]) --> P["/autosar-plan"]
-    P -- "detect_request_type<br/>gather_modelling_context" --> DB[("API and ECUC<br/>databases")]
-    P --> J["plan.json"]
-    J -- "validate_plan (fix=true)" --> J
-    J -- "user approves" --> G["/autosar-generate"]
-    G -- "render_script_draft" --> S["script.py"]
-    S -- "check_generated_script" --> S
-    S -- "user approves the run" --> X["python script.py"]
-    X --> A[(".arxml")]
-    A -- "verify_arxml" --> V([verified])
+flowchart TB
+    subgraph PLAN ["/autosar-plan"]
+        direction LR
+        R(["Request in<br/>plain English"]) --> D["detect<br/>request type"] --> C["gather API and<br/>ECUC context"] --> J["write<br/>plan.json"] --> V["validate and<br/>auto-correct"] --> A1{"user<br/>approves"}
+    end
+    subgraph GEN ["/autosar-generate"]
+        direction LR
+        RS["render script<br/>from the plan"] --> CK["check syntax,<br/>API names, enums"] --> A2{"user approves<br/>the run"} --> X["python<br/>script.py"] --> VA["verify_arxml"] --> OUT([".arxml with every<br/>planned element"])
+    end
+    PLAN -- "approved plan.json" --> GEN
 ```
 
 `/autosar-plan` classifies the request as a system model or an ECUC configuration, asks
